@@ -1,5 +1,6 @@
 import com.google.gson.Gson;
 
+import javax.xml.crypto.Data;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -15,17 +16,28 @@ public class API {
     }
 
     public Pokemon getPokemonByName(String name) throws IOException, InterruptedException {
-        HttpRequest req = HttpRequest.newBuilder()
-                .GET()
-                .uri(URI.create(urlBase + "pokemon/" + name))
-                .build();
-        HttpResponse<String> response = client.send(req, HttpResponse.BodyHandlers.ofString());
+        Database db = Database.getInstance();
+        Pokemon pk = db.getPokemonByName(name);
 
-        if(response.statusCode() != 200) {
-            throw new IOException("Error " + response.statusCode());
+        if(pk != null){
+            return pk;
+        }else{
+            HttpRequest req = HttpRequest.newBuilder()
+                    .GET()
+                    .uri(URI.create(urlBase + "pokemon/" + name))
+                    .build();
+            HttpResponse<String> response = client.send(req, HttpResponse.BodyHandlers.ofString());
+
+            if(response.statusCode() != 200) {
+                throw new IOException("Error " + response.statusCode());
+            }
+            Gson gson = new Gson();
+
+            pk = gson.fromJson(response.body(), Pokemon.class);
+            // Save to database
+            db.savePokemon(pk);
+            return pk;
         }
-        Gson gson = new Gson();
-        return gson.fromJson(response.body(), Pokemon.class);
     }
 }
 
