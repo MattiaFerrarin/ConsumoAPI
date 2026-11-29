@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS "Pokemon" (
+    id INTEGER,
+    name VARCHAR(255),
+    types_id INTEGER,
+    PRIMARY KEY("id"),
+    FOREIGN KEY("types_id") REFERENCES "Types" ("id")
+);
+
+CREATE TABLE IF NOT EXISTS "Types" (
+    id INTEGER AUTO_INCREMENT,
+    type1 VARCHAR(63),
+    type2 VARCHAR(63),
+    PRIMARY KEY("id"),
+    FOREIGN KEY("type1") REFERENCES "Type" ("name"),
+    FOREIGN KEY("type2") REFERENCES "Type" ("name")
+);
+
+CREATE TABLE IF NOT EXISTS "Type" (
+    name VARCHAR(63) PRIMARY KEY
+);
